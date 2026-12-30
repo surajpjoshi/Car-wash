@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="Track your daily car washes and calculate your monthly payment.">
+<title>Car Wash Tracker</title>
+<style>
+:root{--ink:#19352e;--muted:#61736b;--paper:#f4f6f1;--white:#fff;--green:#197a53;--green-dark:#105c40;--green-soft:#e3f4e9;--line:#dce5dd;--red:#ad4840;--red-soft:#fceee9;--shadow:0 10px 36px #183c3010;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #79c4a4;outline-offset:3px}
+button:disabled{cursor:default}
+main{max-width:920px;margin:auto;padding:28px 20px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-icon{width:48px;height:48px;border-radius:15px;background:var(--green-dark);display:grid;place-items:center;font-size:25px;box-shadow:0 7px 18px #195d3926}
+h1{font-size:clamp(22px,4vw,29px);letter-spacing:-1.1px;line-height:1.12;margin:0;font-weight:800}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:10px 14px;border-radius:11px;font-weight:650;white-space:nowrap}
+.btn:hover{background:#edf4ed}
+.btn.primary{color:white;border-color:var(--green);background:var(--green)}
+.btn.primary:hover{background:var(--green-dark)}
+.summary{border-radius:22px;background:#164637;color:white;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:18px;display:grid;grid-template-columns:1fr 1.45fr;gap:24px;align-items:center}
+.eyebrow{font-size:13px;font-weight:650;color:#b9dac8;display:block}
+.total{font-size:clamp(36px,6vw,54px);font-weight:800;letter-spacing:-2px;line-height:1.15;margin:6px 0}
+.fee-text{color:#c4dfcd;font-size:13px}
+.summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{border-left:1px solid #ffffff30;padding-left:13px;min-width:0}
+.stat span{display:block;color:#b9dac8;font-size:12px;margin-bottom:5px}
+.stat strong{display:block;font-size:21px;letter-spacing:-.5px}
+.progress{grid-column:1/-1;display:flex;gap:12px;align-items:center}
+.progress-track{height:7px;border-radius:99px;background:#ffffff20;flex:1;overflow:hidden}
+.progress-bar{background:#95d9ac;height:100%;border-radius:99px;width:0;transition:width .25s}
+.progress-text{font-size:12px;color:#c8dfd0;white-space:nowrap}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+h2{margin:0;font-size:18px;letter-spacing:-.4px}
+.period{font-size:clamp(17px,3.4vw,22px);font-weight:750;letter-spacing:-.5px;margin-top:4px}
+.small{font-size:12px;color:var(--muted)}
+.nav{display:flex;gap:6px;align-items:center}
+.nav .btn{padding:8px 11px}
+.nav .arrow{font-size:21px;line-height:20px;min-width:40px}
+.nav .btn:disabled{opacity:.35}
+.month-name{font-weight:700;font-size:14px;line-height:1.3;margin:19px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:3px 0}
+.day{position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-width:0;min-height:64px;border:1px solid transparent;border-radius:12px;color:var(--ink);font-weight:700;transition:background .12s,border-color .12s}
+.day .num{font-size:17px}
+.day .state{font-size:10px;font-weight:650;line-height:1.2}
+.day.missed{background:var(--red-soft);color:var(--red);border-color:#f0d6d0}
+.day.washed{background:var(--green-soft);color:var(--green-dark);border-color:#b8ddc6}
+.day.future{background:#f5f7f5;color:#829087;border-color:#ebefeb}
+.day.sunday{background:#f0f1f0;color:#9aa49d;border:1px dashed #d8ded9}
+.day.today{outline:2px solid #487e67;outline-offset:1px}
+.day:not(:disabled):hover{filter:brightness(.96)}
+.day:not(:disabled):active{transform:scale(.97)}
+.empty{min-height:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px 17px;margin-top:18px}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;background:#bbb}
+.dot.washed{background:#9ccfaf}.dot.missed{background:#efb8ac}.dot.sunday{background:#cdd4ce}.dot.future{background:#e5eae6}
+.help{margin:12px 0 0;color:var(--muted);font-size:12px}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.mini{padding:14px;background:#f5f7f4;border-radius:12px}
+.mini span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.mini strong{font-size:18px;color:var(--ink)}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+.pay-row strong{font-size:22px;color:var(--green-dark)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+details.panel summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none;font-weight:750}
+details summary::-webkit-details-marker{display:none}
+summary .chev{color:var(--muted)}
+details[open] .chev{transform:rotate(180deg)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input,select{width:100%;padding:11px 13px;border:1px solid #ccd8d0;border-radius:10px;background:white;color:var(--ink)}
+.setting-note{font-size:12px;color:var(--muted);margin:7px 0 0}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#storage-warning{background:#fff3d5;color:#704b09;border:1px solid #e9d6a5;padding:12px;border-radius:10px;margin-bottom:16px;font-size:13px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:9px 0}
+@media(max-width:620px){
+ main{padding:20px 12px 32px}.top{margin-bottom:18px}.brand-icon{width:43px;height:43px}.sub{font-size:11px}.top .btn{font-size:12px;padding:9px 11px}
+ .summary{padding:19px;grid-template-columns:1fr;gap:17px;border-radius:18px}.total{font-size:43px}.summary-stats{gap:7px}.stat{padding-left:10px}.stat:first-child{border:0;padding-left:0}.stat strong{font-size:19px}
+ .panel{padding:15px;border-radius:17px}.panel-head{align-items:flex-start}.nav{gap:4px}.nav .btn{padding:7px 8px;font-size:12px}.nav .arrow{font-size:20px;min-width:32px}.cal{gap:4px}.day{min-height:53px;border-radius:9px}.day .num{font-size:15px}.day .state{font-size:9px}.legend{gap:10px}.breakdown{gap:6px}.mini{padding:10px}.mini strong{font-size:15px}.mini span{font-size:10px}.pay-row .actions{justify-content:flex-end}.pay-row .btn{font-size:12px}.form-grid{gap:10px}
+}
+@media(max-width:359px){.day .state{font-size:8px}.day .num{font-size:14px}.nav .today-btn{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="brand"><div class="brand-icon" aria-hidden="true">🚘</div><div><h1>Car Wash Tracker</h1><p class="sub">Track the wash. Pay only for washed days.</p></div></div>
+<button class="btn" id="open-settings">⚙ Settings</button>
+</header>
+<div id="storage-warning" hidden role="alert"></div>
+<section class="summary" aria-label="Payment summary">
+<div><span class="eyebrow">Amount payable</span><div class="total" id="amount">₹0.00</div><div class="fee-text" id="fee-text"></div></div>
+<div class="summary-stats">
+<div class="stat"><span>Washed</span><strong id="washed-count">0</strong></div>
+<div class="stat"><span>Not washed</span><strong id="missed-count">0</strong></div>
+<div class="stat"><span>Daily rate</span><strong id="daily-rate">—</strong></div>
+</div>
+<div class="progress"><div class="progress-track" role="progressbar" aria-label="Washed days" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="progress-bar"></div></div><span class="progress-text" id="progress-text"></span></div>
+</section>
+<section class="panel">
+<div class="panel-head">
+<div><div class="small">Billing cycle</div><div class="period" id="period"></div></div>
+<div class="nav"><button class="btn arrow" id="prev" aria-label="Previous billing cycle">‹</button><button class="btn today-btn" id="current">Current</button><button class="btn arrow" id="next" aria-label="Next billing cycle">›</button></div>
+</div>
+<div id="calendars"></div>
+<div class="legend"><span class="leg"><i class="dot washed"></i> Washed</span><span class="leg"><i class="dot missed"></i> Not washed</span><span class="leg"><i class="dot sunday"></i> Sunday off</span><span class="leg"><i class="dot future"></i> Upcoming</span></div>
+<p class="help">Tap a day to mark it green. Tap again to undo. Sundays are excluded.</p>
+</section>
+<section class="panel">
+<h2>Payment breakdown</h2>
+<div class="breakdown">
+<div class="mini"><span>Billable days</span><strong id="billable"></strong></div>
+<div class="mini"><span>Sundays off</span><strong id="sundays"></strong></div>
+<div class="mini"><span>Upcoming days</span><strong id="upcoming"></strong></div>
+</div>
+<div class="pay-row"><div><span class="small">Total due</span><div><strong id="due"></strong></div></div><div class="actions"><button class="btn" id="copy-summary">Copy summary</button></div></div>
+<p class="help" id="formula"></p>
+</section>
+<details class="panel" id="settings">
+<summary>Settings <span class="chev" aria-hidden="true">⌄</span></summary>
+<form id="settings-form">
+<div class="form-grid">
+<div><label for="fee-input">Monthly fee (₹)</label><input id="fee-input" name="fee" type="number" step="0.01" min="0" max="1000000" required></div>
+<div><label for="start-input">Cycle starts on day</label><select id="start-input" name="start"></select><p class="setting-note" id="cycle-hint"></p></div>
+</div>
+<p class="setting-note">The end date is automatically set to the day before the next billing cycle. If a month has fewer days, the start date uses its last day. Changes apply to all cycle views; saved wash dates stay intact.</p>
+<div class="form-actions"><button class="btn primary" type="submit">Save settings</button><button class="btn" type="button" id="export">Export backup</button><button class="btn" type="button" id="import">Restore backup</button><input type="file" id="import-file" accept="application/json,.json" hidden></div>
+</form>
+</details>
+<footer>Records are saved on this browser. Export a backup before changing devices.</footer>
+</main>
+<script>
+// Calendar math uses local dates at noon to avoid UTC date shifts and DST midnight gaps.
+const KEY='car-wash-tracker-v1';
+const todayDate = () => { const t = new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate(),12); };
+const day = (y,m,d) => new Date(y,m,d,12);
+const addDays = (d,n) => day(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const lastDay = (y,m) => day(y,m+1,0).getDate();
+const startFor = (y,m,n) => {const base=day(y,m,1);return day(base.getFullYear(),base.getMonth(),Math.min(n,lastDay(base.getFullYear(),base.getMonth())));};
+const cycleFor = (d,n) => {const start=startFor(d.getFullYear(),d.getMonth(),n);return d>=start?start:startFor(d.getFullYear(),d.getMonth()-1,n);};
+const shiftCycle = (d,n,offset) => startFor(d.getFullYear(),d.getMonth()+offset,n);
+const endFor = (start,n) => addDays(shiftCycle(start,n,1),-1);
+const dateKey = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const parseDate = key => {const [y,m,d]=key.split('-').map(Number);return day(y,m-1,d);};
+const datesIn = (start,end) => {const result=[];for(let d=start;d<=end;d=addDays(d,1))result.push(d);return result;};
+const money = value => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
+const formatDate = d => d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const ordinal = n => n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const defaults = () => ({version:1,settings:{fee:500,startDay:11},washed:{}});
+function isValidDateKey(key){return /^\d{4}-\d{2}-\d{2}$/.test(key)&&dateKey(parseDate(key))===key;}
+function validateData(value){
+ if(!value||value.version!==1||!value.settings||!value.washed||typeof value.washed!=='object'||Array.isArray(value.washed))throw Error('Invalid backup format.');
+ const {fee,startDay}=value.settings;
+ if(typeof fee!=='number'||!Number.isFinite(fee)||fee<0||fee>1000000||!Number.isInteger(startDay)||startDay<1||startDay>31)throw Error('Invalid settings.');
+ const washed={};
+ for(const [key,marked] of Object.entries(value.washed)){
+   if(!isValidDateKey(key)||marked!==true)throw Error('Invalid wash record.');
+   if(parseDate(key).getDay()===0)continue;
+   washed[key]=true;
+ }
+ return {version:1,settings:{fee,startDay},washed};
+}
+function calculate(start,end,fee,washed,today){
+ const dates=datesIn(start,end),billable=dates.filter(d=>d.getDay()!==0);
+ const washedCount=billable.filter(d=>d<=today&&washed[dateKey(d)]===true).length;
+ const missed=billable.filter(d=>d<=today&&washed[dateKey(d)]!==true).length;
+ const upcoming=billable.filter(d=>d>today).length;
+ const dailyRate=billable.length?fee/billable.length:0;
+ // Round the total once, not each day's rate.
+ const payable=Math.round((dailyRate*washedCount+Number.EPSILON)*100)/100;
+ return {dates,billable:billable.length,sundays:dates.length-billable.length,washed:washedCount,missed,upcoming,dailyRate,payable};
+}
+// App state and persistence.
+const $=id=>document.getElementById(id);
+function warn(msg){$('storage-warning').hidden=false;$('storage-warning').textContent=msg;}
+function load(){
+ try {const raw=localStorage.getItem(KEY);return raw?validateData(JSON.parse(raw)):defaults();}
+ catch(e){warn('Saved records could not be read. Export any working records before closing this page.');return defaults();}
+}
+let data=load(), selected=cycleFor(todayDate(),data.settings.startDay), currentStats=null, currentEnd=null;
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));$('storage-warning').hidden=true;return true;}
+ catch(e){warn('Unable to save on this browser. Export a backup to retain your records.');return false;}
+}
+function toggle(d){
+ if(d>todayDate()||d.getDay()===0)return;
+ const key=dateKey(d);
+ if(data.washed[key])delete data.washed[key];else data.washed[key]=true;
+ save();render();
+ document.getElementById('date-'+key)?.focus({preventScroll:true});
+}
+function renderCalendar(container,dates,today){
+ const heading=document.createElement('h3');heading.className='month-name';heading.textContent=dates[0].toLocaleDateString('en-IN',{month:'long',year:'numeric'});container.append(heading);
+ const cal=document.createElement('div');cal.className='cal';
+ for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){const label=document.createElement('div');label.className='dow';label.textContent=name;cal.append(label);}
+ const offset=(dates[0].getDay()+6)%7;
+ for(let i=0;i<offset;i++){const empty=document.createElement('div');empty.className='empty';cal.append(empty);}
+ for(const d of dates){
+   const key=dateKey(d),state=d.getDay()===0?'sunday':d>today?'future':data.washed[key]?'washed':'missed';
+   const display={sunday:'Off',future:'—',washed:'✓',missed:'No wash'}[state];
+   const aria={sunday:'Sunday off',future:'Upcoming',washed:'Washed',missed:'Not washed'}[state];
+   const b=document.createElement('button');b.type='button';b.id='date-'+key;b.className='day '+state+(key===dateKey(today)?' today':'');
+   b.disabled=state==='sunday'||state==='future';b.setAttribute('aria-label',formatDate(d)+', '+aria);
+   if(!b.disabled){b.setAttribute('aria-pressed',String(state==='washed'));b.addEventListener('click',()=>toggle(d));}
+   const num=document.createElement('span');num.className='num';num.textContent=d.getDate();
+   const status=document.createElement('span');status.className='state';status.textContent=display;b.append(num,status);cal.append(b);
+ }
+ container.append(cal);
+}
+function render(){
+ const today=todayDate(),n=data.settings.startDay,fee=data.settings.fee;
+ const active=cycleFor(today,n);
+ if(selected>active)selected=active;
+ currentEnd=endFor(selected,n);currentStats=calculate(selected,currentEnd,fee,data.washed,today);
+ const s=currentStats;
+ $('period').textContent=formatDate(selected)+' – '+formatDate(currentEnd);
+ $('amount').textContent=$('due').textContent=money(s.payable);
+ $('fee-text').textContent=money(fee)+' monthly plan · Sundays off';
+ $('washed-count').textContent=s.washed;
+ $('missed-count').textContent=s.missed;
+ $('daily-rate').textContent=money(s.dailyRate);
+ $('billable').textContent=s.billable;
+ $('sundays').textContent=s.sundays;
+ $('upcoming').textContent=s.upcoming;
+ $('progress-text').textContent=s.washed+' of '+s.billable+' billable days';
+ const percent=s.billable?Math.round(s.washed/s.billable*100):0;
+ $('progress-bar').style.width=percent+'%';
+ document.querySelector('.progress-track').setAttribute('aria-valuenow',percent);
+ $('formula').textContent=money(fee)+' ÷ '+s.billable+' billable days × '+s.washed+' washed days = '+money(s.payable)+'. Total rounded to 2 decimals.';
+ $('next').disabled=selected>=active;
+ const container=$('calendars');container.replaceChildren();
+ // Split at the calendar-month boundary while keeping one billing cycle.
+ const groups=new Map();
+ for(const d of s.dates){const key=d.getFullYear()+'-'+d.getMonth();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(d);}
+ for(const group of groups.values())renderCalendar(container,group,today);
+}
+function updateHint(){const n=Number($('start-input').value),now=cycleFor(todayDate(),n);$('cycle-hint').textContent='Example: '+formatDate(now)+' – '+formatDate(endFor(now,n));}
+function updateSettings(){ $('fee-input').value=data.settings.fee;$('start-input').value=data.settings.startDay;updateHint(); }
+for(let i=1;i<=31;i++){const o=document.createElement('option');o.value=i;o.textContent=ordinal(i)+' of each month';$('start-input').append(o);}
+$('start-input').addEventListener('change',updateHint);
+$('settings-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const fee=Number($('fee-input').value),startDay=Number($('start-input').value);
+ if(!Number.isFinite(fee)||fee<0||fee>1000000||!Number.isInteger(startDay)||startDay<1||startDay>31)return;
+ data.settings={fee:Math.round(fee*100)/100,startDay};selected=cycleFor(todayDate(),startDay);
+ save();updateSettings();$('settings').open=false;render();
+});
+$('open-settings').addEventListener('click',()=>{$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth',block:'start'});$('fee-input').focus({preventScroll:true});});
+$('prev').addEventListener('click',()=>{selected=shiftCycle(selected,data.settings.startDay,-1);render();});
+$('next').addEventListener('click',()=>{selected=shiftCycle(selected,data.settings.startDay,1);render();});
+$('current').addEventListener('click',()=>{selected=cycleFor(todayDate(),data.settings.startDay);render();});
+$('copy-summary').addEventListener('click',async()=>{
+ const s=currentStats,summary=['Car wash payment',formatDate(selected)+' – '+formatDate(currentEnd),'Monthly fee: '+money(data.settings.fee),'Billable days: '+s.billable+' (excluding '+s.sundays+' Sundays)','Washed: '+s.washed,'Not washed: '+s.missed,'Upcoming: '+s.upcoming,'Amount payable: '+money(s.payable)].join('\n');
+ try{await navigator.clipboard.writeText(summary);$('copy-summary').textContent='Copied!';setTimeout(()=>$('copy-summary').textContent='Copy summary',1500);}
+ catch(e){window.prompt('Copy your payment summary:',summary);}
+});
+$('export').addEventListener('click',()=>{
+ const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='car-wash-backup-'+dateKey(todayDate())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('import').addEventListener('click',()=>$('import-file').click());
+$('import-file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const incoming=validateData(JSON.parse(await file.text()));if(confirm('Replace all current settings and wash records with this backup?')){data=incoming;selected=cycleFor(todayDate(),data.settings.startDay);save();updateSettings();render();}}
+ catch(err){alert('Could not restore backup: '+err.message);}
+ finally{e.target.value='';}
+});
+// Keep the date view current when returning to a tab after midnight.
+let lastToday=dateKey(todayDate());
+function checkDate(){const now=todayDate(),key=dateKey(now);if(key!==lastToday){const wasCurrent=dateKey(selected)===dateKey(cycleFor(parseDate(lastToday),data.settings.startDay));lastToday=key;if(wasCurrent)selected=cycleFor(now,data.settings.startDay);render();}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDate();});
+setInterval(checkDate,60000);
+updateSettings();render();
+</script>
+</body>
+</html>
